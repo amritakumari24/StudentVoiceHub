@@ -46,7 +46,7 @@ nav a:hover{ text-decoration:underline }
 .site-header{ display:flex; justify-content:center; margin-bottom:0.5rem }
 .site-header .brand{
   font-weight:800;
-  font-size:1.125rem;
+  font-size:1.75rem;
   color:var(--primary);
   letter-spacing:0.2px;
 }
