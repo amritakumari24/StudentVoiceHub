@@ -7,7 +7,6 @@ const cors = require('cors');
 const Feedback = require('./models/Feedback');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
@@ -19,10 +18,12 @@ mongoose.connect(MONGODB_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err));
+  .then(() => console.log('✅ Connected to MongoDB'))
+  .catch(err => console.error('❌ MongoDB connection error:', err));
 
-// Health
+/* ----------- ROUTES ----------- */
+
+// Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
@@ -39,7 +40,7 @@ app.post('/api/feedback', async (req, res) => {
     const saved = await fb.save();
     res.status(201).json(saved);
   } catch (err) {
-    console.error(err);
+    console.error('POST /api/feedback error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -50,7 +51,7 @@ app.get('/api/feedback', async (req, res) => {
     const all = await Feedback.find().sort({ createdAt: -1 });
     res.json(all);
   } catch (err) {
-    console.error(err);
+    console.error('GET /api/feedback error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -68,16 +69,20 @@ app.delete('/api/feedback/:id', async (req, res) => {
 
     res.json({ success: true });
   } catch (err) {
-    console.error(err);
+    console.error('DELETE /api/feedback/:id error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });
 
-// // Fallback to index
-// app.get('*', (req, res) => {
-//   res.sendFile(path.join(__dirname, 'public', 'index.html'));
-// });
+/* ----------- START SERVER (local development) ----------- */
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
+// Only start server if not running in Vercel
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server listening on port ${PORT}`);
+  });
+}
+
+/* ----------- EXPORT APP (for Vercel serverless) ----------- */
+module.exports = app;

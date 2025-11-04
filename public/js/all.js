@@ -1,10 +1,12 @@
-const API_BASE_URL = "https://thought-stream-y75l.vercel.app/api"; // your backend URL
+// Use relative API paths so the frontend works whether served locally or deployed
+const API_PREFIX = '/api';
 
 async function load() {
   const list = document.getElementById('list');
+  if (!list) return;
   list.innerHTML = '<p class="muted">Loading feedback...</p>';
   try {
-    const res = await fetch(`${API_BASE_URL}/feedback`);
+  const res = await fetch(`${API_PREFIX}/feedback`);
     if (!res.ok) throw new Error('Failed to fetch');
     const items = await res.json();
     if (!items.length) {
@@ -75,7 +77,7 @@ document.getElementById('confirmYes').addEventListener('click', async (e) => {
   btn.textContent = 'Deleting...';
 
   try {
-    const res = await fetch(`${API_BASE_URL}/feedback/${encodeURIComponent(pendingId)}`, { method: 'DELETE' });
+  const res = await fetch(`${API_PREFIX}/feedback/${encodeURIComponent(pendingId)}`, { method: 'DELETE' });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       showToast('Error deleting: ' + (err.error || 'Unknown'), true);

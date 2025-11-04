@@ -1,8 +1,11 @@
-const API_BASE_URL = "https://thought-stream-y75l.vercel.app/api"; // backend URL
+// Use relative API path so the frontend works when served from the same server
+const API_PREFIX = '/api';
 
-document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+const formEl = document.getElementById('feedbackForm');
+if (formEl) {
+  formEl.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const submitBtn = document.getElementById('submitBtn');
+    const submitBtn = document.getElementById('submitBtn');
   const name = document.getElementById('name').value.trim();
   const rating = Number(document.getElementById('rating').value);
   const comment = document.getElementById('comment').value.trim();
@@ -28,7 +31,7 @@ document.getElementById('feedbackForm').addEventListener('submit', async (e) => 
   submitBtn.textContent = 'Sending...';
 
   try {
-    const res = await fetch(`${API_BASE_URL}/feedback`, {
+    const res = await fetch(`${API_PREFIX}/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, rating, comment })
@@ -51,5 +54,6 @@ document.getElementById('feedbackForm').addEventListener('submit', async (e) => 
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = prevBtnText;
-  }
-});
+    }
+  });
+}
